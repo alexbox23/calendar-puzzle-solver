@@ -69,7 +69,118 @@ fn get_target() -> (String, String, String) {
     (month, date, day)
 }
 
+// A struct to represent a single polyomino piece and its rotations
+#[derive(Debug, Clone)]
+pub struct Piece {
+    // The base shape, represented by a vector of relative coordinates
+    pub shape: Vec<(i32, i32)>,
+    // A collection of all unique rotations of the shape
+    pub rotations: Vec<Vec<(i32, i32)>>,
+}
+
+impl Piece {
+    // A constructor function to create a new piece
+    pub fn new(shape: Vec<(i32, i32)>) -> Self {
+        let rotations = Self::generate_rotations(&shape);
+        Self {
+            shape,
+            rotations,
+        }
+    }
+
+    // A private helper function to generate all unique rotations
+    fn generate_rotations(base_shape: &Vec<(i32, i32)>) -> Vec<Vec<(i32, i32)>> {
+        let mut all_rotations = Vec::new();
+        let mut current_rotation = base_shape.clone();
+
+        for _ in 0..4 { // Rotate 4 times (0, 90, 180, 270 degrees)
+            // Push a normalized version of the current rotation
+            let normalized = Self::normalize_shape(&current_rotation);
+            if !all_rotations.contains(&normalized) {
+                all_rotations.push(normalized);
+            }
+
+            // Perform the next 90-degree rotation (x' = -y, y' = x)
+            current_rotation = current_rotation.iter().map(|(x, y)| (-y, *x)).collect();
+        }
+
+        all_rotations
+    }
+
+    // A private helper to normalize the shape's coordinates
+    // This shifts the shape so its top-leftmost block is at (0, 0)
+    fn normalize_shape(shape: &Vec<(i32, i32)>) -> Vec<(i32, i32)> {
+        if shape.is_empty() {
+            return Vec::new();
+        }
+
+        let min_x = shape.iter().min_by_key(|(x, _)| x).unwrap().0;
+        let min_y = shape.iter().min_by_key(|(_, y)| y).unwrap().1;
+
+        let mut normalized: Vec<(i32, i32)> = shape.iter()
+            .map(|(x, y)| (x - min_x, y - min_y))
+            .collect();
+
+        // Sort the coordinates for consistent comparison
+        normalized.sort();
+        normalized
+    }
+}
+
+// A function to initialize the collection of all unique pieces
+pub fn create_pieces() -> Vec<Piece> {
+    let mut pieces = Vec::new();
+
+    // XXXXX
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (3, 0), (4, 0)]));
+
+    // XXX
+    // X
+    // X
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (0, 1), (0, 2)]));
+    
+    // XXXX
+    // X
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (3, 0), (0, 1)]));
+
+    // XXX
+    // XX
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (0, 1), (1, 1)]));
+
+    // X
+    // XXX
+    //  X
+    pieces.push(Piece::new(vec![(0, 0), (0, 1), (1, 1), (2, 1), (1, 2)]));
+
+    // XXXX
+    //  X
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (3, 0), (1, 1)]));
+
+    // X
+    // XXX
+    // X
+    pieces.push(Piece::new(vec![(0, 0), (0, 1), (1, 1), (2, 1), (0, 2)]));
+
+    // XXX
+    // X X
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (0, 1), (2, 1)]));
+
+    // XX
+    //  XXX
+    pieces.push(Piece::new(vec![(0, 0), (1, 0), (1, 1), (2, 1), (3, 1)]));
+
+    // X
+    // XXX
+    //   X
+    pieces.push(Piece::new(vec![(0, 0), (0, 1), (1, 1), (2, 1), (2, 2)]));
+
+    pieces
+}
+
 fn main() {
     let (month, date, day) = get_target();
     println!("Target is {month} {date} {day}");
+
+    let pieces = create_pieces();
+    println!("{:#?}", pieces);
 }
