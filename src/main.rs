@@ -138,7 +138,7 @@ pub fn create_pieces() -> Vec<Piece> {
     // X
     // X
     pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (0, 1), (0, 2)]));
-    
+
     // XXXX
     // X
     pieces.push(Piece::new(vec![(0, 0), (1, 0), (2, 0), (3, 0), (0, 1)]));
@@ -177,10 +177,46 @@ pub fn create_pieces() -> Vec<Piece> {
     pieces
 }
 
+pub struct Board {
+    // The grid field will be of a fixed size based on the constants
+    grid: Vec<Vec<String>>,
+}
+
+impl Board {
+    // Define the constants inside the impl block
+    pub const WIDTH: usize = 9;
+    pub const HEIGHT: usize = 6;
+
+    const BLANK: &str = "_";
+    const WALL: &str = "X";
+
+    const TILES: [[&'static str; Self::WIDTH]; Self::HEIGHT] = [
+        ["JAN", "FEB", "MAR", "APR", "1", "2", "3", "MON", "TUE"],
+        ["MAY", "4", "5", "6", "7", "8", "9", "WED", Self::BLANK],
+        ["JUN", "10", "11", "12", "13", "31", "15", "THU", Self::BLANK],
+        ["JUL", "16", "17", "18", "19", "20", "21", "FRI", "SAT"],
+        ["AUG", "22", "23", "24", "25", "26", "27", Self::BLANK, "SUN"],
+        ["SEP", "OCT", "NOV", "DEC", "28", "29", "30", "14", Self::WALL],
+    ];
+
+    pub fn new() -> Self {
+        let mut grid: Vec<Vec<String>> = Vec::with_capacity(Self::HEIGHT);
+        for row in Self::TILES.iter() {
+            let mut row_vec: Vec<String> = Vec::with_capacity(Self::WIDTH);
+            for &s in row.iter() {
+                row_vec.push(s.to_string());
+            }
+            grid.push(row_vec);
+        }
+
+        Board { grid }
+    }
+}
+
 fn main() {
     let (month, date, day) = get_target();
     println!("Target is {month} {date} {day}");
 
-    let pieces = create_pieces();
-    println!("{:#?}", pieces);
+    let _pieces = create_pieces();
+    let _board = Board::new();
 }
