@@ -132,16 +132,27 @@ impl Piece {
 
     // A private helper to normalize the shape's coordinates
     // This shifts the shape so its top-leftmost block is at (0, 0)
+    // All y coordinates must be non-negative, but x can be negative.
+    // This is to account for "sliding" into place, since the DFS solver
+    // will try available spaces from top to bottom first, then left to right.
     fn normalize_shape(shape: &Vec<(i32, i32)>) -> Vec<(i32, i32)> {
         if shape.is_empty() {
             return Vec::new();
         }
 
-        let min_x = shape.iter().min_by_key(|(x, _)| x).unwrap().0;
+        // First shift up to y=0
         let min_y = shape.iter().min_by_key(|(_, y)| y).unwrap().1;
 
-        let mut normalized: Vec<(i32, i32)> = shape.iter()
-            .map(|(x, y)| (x - min_x, y - min_y))
+        let normalized_y: Vec<(i32, i32)> = shape.iter()
+            .map(|(x, y)| (*x, y - min_y))
+            .collect();
+
+        // Next shift left to place on (0, 0)
+        let shift_x = normalized_y.iter().filter(|&&(_, y)| y == 0)
+            .map(|&(x, _)| x).min().unwrap();
+
+        let mut normalized: Vec<(i32, i32)> = normalized_y.iter()
+            .map(|(x, y)| (x - shift_x, *y))
             .collect();
 
         // Sort the coordinates for consistent comparison
@@ -301,6 +312,11 @@ impl Board {
             let r = row as i32 + dy;
             let c = col as i32 + dx;
 
+            // Check bounds since shapes may contain negative x coords
+            if r < 0 || c < 0 {
+                return false;
+            }
+
             if !self.is_tile_available(r as usize, c as usize, target) {
                 return false;
             }
@@ -334,6 +350,19 @@ impl Board {
                     }
                 }
             }
+        }
+    }
+
+    pub fn print(& self) {
+        for r in 0..Board::HEIGHT {
+            for c in 0..Board::WIDTH {
+                if let Some(piece_index) = self.placements[r][c] {
+                    print!("{:2} ", piece_index);
+                } else {
+                    print!(" . ");
+                }
+            }
+            println!();
         }
     }
 }
@@ -394,16 +423,7 @@ fn main() {
     match solution {
         Some(solved_board) => {
             println!("Solution found:");
-            for r in 0..Board::HEIGHT {
-                for c in 0..Board::WIDTH {
-                    if let Some(piece_index) = solved_board.placements[r][c] {
-                        print!("{:2} ", piece_index);
-                    } else {
-                        print!(" . ");
-                    }
-                }
-                println!();
-            }
+            solved_board.print();
         },
         None => println!("No solution found."),
     }
