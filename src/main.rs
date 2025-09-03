@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::io;
 
 fn sanitize_string(s: &str) -> String {
@@ -74,18 +75,40 @@ fn get_target() -> (String, String, String) {
 pub struct Piece {
     // The base shape, represented by a vector of relative coordinates
     pub shape: Vec<(i32, i32)>,
-    // A collection of all unique rotations of the shape
-    pub rotations: Vec<Vec<(i32, i32)>>,
+    // A collection of all unique orientations of the shape
+    pub orientations: Vec<Vec<(i32, i32)>>,
 }
 
 impl Piece {
     // A constructor function to create a new piece
     pub fn new(shape: Vec<(i32, i32)>) -> Self {
-        let rotations = Self::generate_rotations(&shape);
+        let orientations = Self::generate_orientations(&shape);
         Self {
             shape,
-            rotations,
+            orientations,
         }
+    }
+
+    // Generates all unique rotations and flips
+    fn generate_orientations(base_shape: &Vec<(i32, i32)>) -> Vec<Vec<(i32, i32)>> {
+        let mut all_orientations = HashSet::new();
+
+        // Add all rotations of the original shape
+        let original_rotations = Self::generate_rotations(base_shape);
+        for shape in original_rotations {
+            all_orientations.insert(shape);
+        }
+
+        // Generate flipped shape
+        let flipped_shape: Vec<(i32, i32)> = base_shape.iter().map(|(x, y)| (-x, *y)).collect();
+
+        // Add all rotations of flipped shape
+        let flipped_rotations = Self::generate_rotations(&flipped_shape);
+        for shape in flipped_rotations {
+            all_orientations.insert(shape);
+        }
+
+        all_orientations.into_iter().collect()
     }
 
     // A private helper function to generate all unique rotations
@@ -218,5 +241,7 @@ fn main() {
     println!("Target is {month} {date} {day}");
 
     let _pieces = create_pieces();
+    //println!("{:#?}", _pieces);
+
     let _board = Board::new();
 }
